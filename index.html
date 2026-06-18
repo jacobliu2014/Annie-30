@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>皮克敏 30 歲生日派對 - Annie 專屬</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Quicksand:wght@700;900&family=Itim&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #4FC3F7 0%, #81D4FA 40%, #AED581 80%, #8BC34A 100%);
+      overflow-x: hidden; user-select: none; -webkit-user-select: none;
+    }
+    .font-game { font-family: 'Itim', 'Noto Sans TC', sans-serif; }
+    .font-party { font-family: 'Quicksand', 'Noto Sans TC', sans-serif; }
+
+    /* 背景動畫 */
+    .sunbeams { background: radial-gradient(circle at 50% -10%, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 60%); pointer-events: none; }
+    @keyframes balloon-float { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+    .balloon { animation: balloon-float 6s ease-in-out infinite; }
+    .balloon:nth-child(2) { animation-delay: -2s; animation-duration: 7s; }
+    .balloon:nth-child(3) { animation-delay: -4s; animation-duration: 5s; }
+
+    /* --- 互動機制動畫 --- */
+    @keyframes box-breathe { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.02) translateY(-5px); } }
+    .box-idle, .sprout-idle, .mushroom-idle { animation: box-breathe 2.5s ease-in-out infinite; }
+    
+    @keyframes hit-shake { 25% { transform: rotate(-8deg) scale(0.95); } 75% { transform: rotate(8deg) scale(1.05); } }
+    .hit-anim { animation: hit-shake 0.3s ease-in-out; }
+    
+    .mushroom-hit { transform: scale(0.9) rotate(5deg); filter: brightness(1.3); transition: transform 0.1s, filter 0.1s; }
+    
+    .progress-ring { transition: stroke-dashoffset 0.1s linear; }
+    .sprout-pulling { transform: scale(1.1) translateY(-10px); filter: brightness(1.2); transition: all 0.2s; }
+
+    /* 出場與蓋章動畫 */
+    @keyframes jump-out { 0% { transform: scale(0.1) translateY(100px); opacity: 0; } 60% { transform: scale(1.2) translateY(-30px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    .pkm-jump-out { animation: jump-out 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    
+    .stamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(3.5) rotate(-15deg); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.35); }
+    .stamp.stamped { opacity: 0.95; transform: translate(-50%, -50%) scale(1.05) rotate(-12deg); }
+
+    /* 隱藏/解碼特效 */
+    .decode-text { animation: flash-text 1s ease-out forwards; }
+    @keyframes flash-text { 0% { background-color: #FFEB3B; color: transparent; } 100% { background-color: transparent; color: inherit; } }
+
+    .custom-scroll::-webkit-scrollbar { width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #FFF3E0; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #FF4081; border-radius: 4px; }
+  </style>
+</head>
+<body onclick="tryUnlockAudioContext()" class="min-h-screen flex flex-col justify-between relative overflow-hidden">
+
+  <div class="absolute inset-0 sunbeams z-0"></div>
+  
+  <div class="absolute top-0 inset-x-0 h-24 pointer-events-none z-10 overflow-hidden flex justify-center drop-shadow-md">
+    <svg width="100%" height="80" viewBox="0 0 1000 80" preserveAspectRatio="none">
+      <path d="M0,20 Q250,60 500,20 T1000,20" fill="none" stroke="#FFF" stroke-width="3" opacity="0.8"/>
+      <polygon points="50,28 75,70 100,28" fill="#FF5252" /><polygon points="120,32 145,75 170,32" fill="#FFEB3B" />
+      <polygon points="190,36 215,80 240,36" fill="#4CAF50" /><polygon points="260,38 285,82 310,38" fill="#2196F3" />
+      <polygon points="330,39 355,83 380,39" fill="#9C27B0" /><polygon points="400,38 425,82 450,38" fill="#FF9800" />
+      <polygon points="470,36 495,80 520,36" fill="#E91E63" /><polygon points="540,32 565,75 590,32" fill="#00BCD4" />
+      <polygon points="610,28 635,70 660,28" fill="#CDDC39" />
+      <text x="75" y="45" font-family="Quicksand" font-weight="900" font-size="16" fill="white" text-anchor="middle">H</text>
+      <text x="145" y="50" font-family="Quicksand" font-weight="900" font-size="16" fill="#333" text-anchor="middle">A</text>
+      <text x="215" y="55" font-family="Quicksand" font-weight="900" font-size="16" fill="white" text-anchor="middle">P</text>
+      <text x="285" y="57" font-family="Quicksand" font-weight="900" font-size="16" fill="white" text-anchor="middle">P</text>
+      <text x="355" y="58" font-family="Quicksand" font-weight="900" font-size="16" fill="white" text-anchor="middle">Y</text>
+      <text x="425" y="57" font-family="Quicksand" font-weight="900" font-size="20" fill="#333" text-anchor="middle">3</text>
+      <text x="495" y="55" font-family="Quicksand" font-weight="900" font-size="20" fill="white" text-anchor="middle">0</text>
+    </svg>
+  </div>
+
+  <div class="absolute top-28 left-8 text-rose-500 text-6xl balloon z-0 opacity-90 drop-shadow-lg"><i class="fa-solid fa-balloon"></i></div>
+  <div class="absolute top-16 right-16 text-amber-400 text-7xl balloon z-0 opacity-90 drop-shadow-lg"><i class="fa-solid fa-balloon"></i></div>
+  <div class="absolute top-64 right-8 text-purple-500 text-5xl balloon z-0 opacity-90 drop-shadow-lg"><i class="fa-solid fa-balloon"></i></div>
+
+  <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-[#FF4081] to-[#C2185B] z-[200] flex flex-col items-center justify-center p-6 text-center shadow-inner transition-transform duration-500">
+    <div class="absolute inset-0 sunbeams opacity-80"></div>
+    <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle, #FFF 3px, transparent 4px); background-size: 40px 40px;"></div>
+
+    <div class="relative z-10 space-y-8 max-w-md w-full">
+      <div class="space-y-4">
+        <span class="bg-white text-rose-600 border-4 border-rose-200 shadow-xl text-xl font-black px-8 py-2 rounded-full tracking-widest font-party rotate-2 inline-block">🎉 LEVEL 30 UNLOCKED 🎉</span>
+        <h1 class="text-5xl md:text-6xl font-black text-white drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)] tracking-wide font-game leading-tight mt-6">
+          皮克敏的<br><span class="text-amber-300 text-6xl">30歲派對</span>
+        </h1>
+        <p class="text-base text-rose-100 font-bold bg-black/30 px-5 py-2 rounded-full inline-block backdrop-blur-sm">給 Annie 的多重闖關生日驚喜！</p>
+      </div>
+
+      <div class="space-y-5 pt-8">
+        <button onclick="startGame(); event.stopPropagation();" class="w-full bg-gradient-to-b from-amber-300 to-orange-400 hover:from-amber-200 hover:to-orange-300 text-orange-950 font-black py-5 px-8 rounded-full shadow-[0_10px_0_#E65100] active:shadow-[0_0px_0_#E65100] active:translate-y-2 transition-all text-2xl flex items-center justify-center gap-3 border-4 border-white">
+          <i class="fa-solid fa-gamepad animate-bounce text-orange-800"></i>
+          <span>START 開始挑戰！</span>
+        </button>
+        <p class="text-sm text-white font-bold tracking-wider drop-shadow-md">🔊 載入多軌立體聲舞曲中，請開啟聲音！</p>
+      </div>
+    </div>
+  </div>
+
+  <header class="w-full max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between z-30 relative gap-3 mt-4">
+    <div class="flex items-center gap-3 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-full shadow-lg border-2 border-white">
+      <div class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center text-white shadow-inner animate-pulse border-2 border-white text-lg font-black font-party">
+        30
+      </div>
+      <div>
+        <h1 class="text-[11px] font-black tracking-wider text-rose-600 font-game uppercase">Annie's 30th Birthday</h1>
+        <div class="text-sm font-black text-stone-700 w-36 text-center">Annie 30歲快樂</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleBGM()" class="bg-white/90 backdrop-blur-md text-rose-500 border-2 border-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition">
+        <i id="bgm-icon" class="fa-solid fa-music text-lg"></i>
+      </button>
+      <button onclick="blowWhistle()" class="bg-gradient-to-b from-blue-400 to-blue-600 border-2 border-white text-white w-12 h-12 rounded-full shadow-lg hover:scale-105 active:scale-95 transition flex items-center justify-center">
+        <i class="fa-solid fa-bullhorn text-lg"></i>
+      </button>
+      <button onclick="toggleLogbook(true)" class="bg-gradient-to-b from-rose-400 to-rose-600 text-white border-2 border-white px-5 py-2.5 rounded-full shadow-lg font-bold hover:scale-105 active:scale-95 transition flex items-center gap-2 relative">
+        <i class="fa-solid fa-book-open text-sm"></i>
+        <span class="text-sm font-game tracking-wider">生日紀念冊 (<span id="unlocked-count">0</span>/9)</span>
+        <span id="log-red-dot" class="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 rounded-full border-2 border-white hidden animate-ping"></span>
+      </button>
+      <button onclick="triggerResetConfirm()" class="bg-white/90 backdrop-blur-md text-stone-500 border-2 border-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition">
+        <i class="fa-solid fa-rotate-left text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-grow w-full max-w-4xl mx-auto flex flex-col justify-center items-center relative px-4 z-20">
+    
+    <div id="instruction-text" class="bg-white/90 backdrop-blur px-8 py-3 rounded-full shadow-lg text-rose-600 font-black font-game text-lg tracking-wider animate-bounce border-4 border-white mb-8 text-center">
+      載入關卡中...
+    </div>
+
+    <div id="mechanic-container" class="relative w-72 h-72 flex items-end justify-center drop-shadow-2xl z-30">
+      <div id="mech-box" class="hidden absolute w-full h-full cursor-pointer flex items-end justify-center" onclick="handleBoxClick()">
+        <svg id="box-svg" class="w-[85%] h-[85%] box-idle transition-transform" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="80" width="140" height="110" fill="#FF5252" rx="8" />
+          <rect x="30" y="80" width="70" height="110" fill="#FF1744" rx="8" />
+          <rect x="85" y="80" width="30" height="110" fill="#FFEB3B" />
+          <rect x="20" y="60" width="160" height="30" fill="#FF8A80" rx="6" />
+          <rect x="85" y="60" width="30" height="30" fill="#FFF176" />
+          <path d="M100,60 C60,20 20,40 85,60 Z" fill="#FFEB3B" stroke="#FBC02D" stroke-width="2" />
+          <path d="M100,60 C140,20 180,40 115,60 Z" fill="#FFEB3B" stroke="#FBC02D" stroke-width="2" />
+          <circle cx="100" cy="135" r="28" fill="#FFFFFF" stroke="#FFEB3B" stroke-width="4" />
+          <text x="100" y="148" font-family="Quicksand" font-weight="900" font-size="36" fill="#FF5252" text-anchor="middle">30</text>
+        </svg>
+        <div id="box-counter" class="absolute -top-2 right-4 bg-amber-400 text-white font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center border-4 border-white shadow-lg transform scale-0 transition-transform font-game z-10">0</div>
+      </div>
+
+      <div id="mech-sprout" class="hidden absolute w-full h-full flex flex-col items-center justify-end cursor-pointer" 
+           onmousedown="startPluck()" onmouseup="stopPluck()" onmouseleave="stopPluck()"
+           ontouchstart="startPluck(); event.preventDefault();" ontouchend="stopPluck()" ontouchcancel="stopPluck()">
+        <div class="absolute -top-4 flex items-center justify-center">
+          <svg width="80" height="80" class="transform -rotate-90 drop-shadow-md">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#FFF" stroke-width="8" opacity="0.5"/>
+            <circle id="pluck-progress" cx="40" cy="40" r="34" fill="none" stroke="#FF5252" stroke-width="8" stroke-dasharray="213" stroke-dashoffset="213" class="progress-ring" stroke-linecap="round"/>
+          </svg>
+          <i class="fa-solid fa-hand-pointer absolute text-rose-500 text-2xl animate-pulse pointer-events-none"></i>
+        </div>
+        <svg id="sprout-svg" class="w-32 h-32 sprout-idle drop-shadow-lg z-10" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50,85 C52,60 50,45 46,35" stroke="#4CAF50" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M46,35 C30,22 15,28 22,46 C29,64 42,50 46,35 Z" fill="#8BC34A" stroke="#33691E" stroke-width="1.5" />
+          <path d="M46,35 C64,22 75,18 70,38 C65,58 52,50 46,35 Z" fill="#AED581" stroke="#33691E" stroke-width="1.5" />
+          <circle cx="46" cy="35" r="7" fill="#FFC107" />
+          <path d="M52,30 L55,25 L59,28 L54,32 Z" fill="#FFF" class="animate-ping" />
+        </svg>
+      </div>
+
+      <div id="mech-mushroom" class="hidden absolute w-full h-full cursor-pointer flex items-end justify-center" onclick="handleMushroomHit()">
+        <svg id="mushroom-svg" class="w-[80%] h-[80%] mushroom-idle drop-shadow-xl transition-all duration-200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <path d="M70,180 C70,120 130,120 130,180 Z" fill="#E0E0E0" stroke="#9E9E9E" stroke-width="4"/>
+          <path id="mush-cap" d="M20,130 C20,30 180,30 180,130 Z" fill="#9C27B0" stroke="#7B1FA2" stroke-width="4"/>
+          <polygon points="60,60 80,40 100,60 80,80" fill="#E1BEE7" opacity="0.8"/>
+          <polygon points="120,70 140,50 160,70 140,90" fill="#E1BEE7" opacity="0.8"/>
+          <polygon points="40,100 60,80 80,100 60,120" fill="#E1BEE7" opacity="0.8"/>
+          <polygon points="150,110 170,90 180,110 160,130" fill="#E1BEE7" opacity="0.8"/>
+          <path id="mush-crack-1" d="M90,30 L100,60 L85,90 L105,125" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="transition-opacity duration-300" style="opacity: 0;" />
+          <path id="mush-crack-2" d="M30,80 L60,95 L50,125" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="transition-opacity duration-300" style="opacity: 0;" />
+          <path id="mush-crack-3" d="M170,85 L140,100 L150,125" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="transition-opacity duration-300" style="opacity: 0;" />
+        </svg>
+        <div class="absolute top-0 bg-purple-600 text-white font-black px-4 py-1 rounded-full border-2 border-white shadow-md text-sm font-game z-10 pointer-events-none">剩餘 <span id="mush-counter">10</span> 下</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full h-24 bg-[#8BC34A] relative shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-10 flex items-center justify-center border-t-8 border-[#689F38]">
+    <div class="absolute inset-x-0 -top-8 h-8 pointer-events-none overflow-hidden flex justify-around">
+      <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-b-[35px] border-b-[#8BC34A] transform rotate-[10deg]"></div>
+      <div class="w-0 h-0 border-l-[20px] border-l-transparent border-r-[20px] border-r-transparent border-b-[45px] border-b-[#689F38] transform -rotate-[5deg] -mt-2"></div>
+      <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[30px] border-b-[#7CB342] transform rotate-[20deg]"></div>
+      <div class="w-0 h-0 border-l-[22px] border-l-transparent border-r-[22px] border-r-transparent border-b-[48px] border-b-[#8BC34A] transform -rotate-[15deg] -mt-4"></div>
+      <div class="w-0 h-0 border-l-[18px] border-l-transparent border-r-[18px] border-r-transparent border-b-[38px] border-b-[#689F38] transform rotate-[8deg] -mt-1"></div>
+    </div>
+    <div class="absolute bottom-0 w-full h-10 bg-[#795548]"></div>
+  </footer>
+
+  <div id="reveal-modal" class="fixed inset-0 bg-stone-900/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm flex flex-col items-center">
+      <div class="absolute w-[200%] h-[200%] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMyIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iMC42Ii8+PC9zdmc+')] pointer-events-none animate-spin-slow opacity-60"></div>
+      <p class="text-white font-black text-3xl mb-6 tracking-wider animate-bounce flex items-center gap-3 font-game drop-shadow-lg">
+        <i class="fa-solid fa-star text-amber-400"></i>獲得神祕禮物！<i class="fa-solid fa-star text-amber-400"></i>
+      </p>
+      <div id="revealed-card-container" class="w-full relative z-10 pkm-jump-out"></div>
+      <div class="mt-8 flex gap-3 w-full max-w-xs relative z-50">
+        <button onclick="toggleLogbook(true); closeRevealModal()" class="flex-1 bg-amber-400 hover:bg-amber-500 text-amber-950 font-black py-4 px-4 rounded-full shadow-lg transition text-sm flex items-center justify-center gap-2 border-4 border-white">
+          <i class="fa-solid fa-book"></i> 收入紀念冊
+        </button>
+        <button onclick="closeRevealModal(); setRandomMechanic();" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-4 px-6 rounded-full shadow-lg transition text-sm border-4 border-white">
+          繼續挑戰
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="logbook-modal" class="fixed inset-0 bg-stone-900/70 backdrop-blur-md z-50 hidden flex items-center justify-end transition-all duration-300">
+    <div class="w-full max-w-lg h-full bg-[#FFF5F8] border-l-[12px] border-rose-400 flex flex-col justify-between shadow-2xl relative">
+      <header class="p-6 bg-rose-100 border-b-4 border-white flex items-center justify-between relative shadow-sm shrink-0">
+        <div class="flex items-center gap-4">
+          <div class="text-rose-500 text-5xl drop-shadow-sm"><i class="fa-solid fa-cake-candles"></i></div>
+          <div>
+            <h2 class="text-2xl font-black text-rose-800 font-game tracking-wider">Annie 的 30 歲紀念冊</h2>
+            <p class="text-sm text-rose-600 font-bold bg-white/50 px-2 py-0.5 rounded inline-block mt-1">點擊兌換解鎖真實禮物名稱</p>
+          </div>
+        </div>
+        <button onclick="toggleLogbook(false)" class="text-rose-800 hover:text-white hover:bg-rose-500 transition w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-md border-2 border-rose-200 shrink-0">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </header>
+      
+      <main class="flex-grow p-6 overflow-y-auto custom-scroll space-y-6">
+        <div class="bg-white border-4 border-rose-200 p-5 rounded-3xl flex items-center justify-between shadow-sm">
+          <div>
+            <h3 class="text-lg font-black text-rose-800 mb-1 font-game">拆禮物進度</h3>
+            <p class="text-sm text-stone-500 font-bold">集滿 9 個驚喜迎接三十歲！</p>
+          </div>
+          <div class="text-right bg-rose-100 px-6 py-2.5 rounded-full border-4 border-rose-300">
+            <span class="text-3xl font-black text-rose-600 font-game" id="logbook-progress-text">0/9</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4" id="logbook-grid"></div>
+        <div id="logbook-details-pane" class="bg-white rounded-[32px] border-4 border-rose-200 p-6 shadow-xl hidden relative mt-6 min-h-[460px]">
+          <h3 class="text-base font-black text-rose-500 uppercase tracking-widest mb-5 text-center border-b-4 border-rose-100 pb-3 font-game">🔍 秘寶詳細資訊</h3>
+          <div id="logbook-details-card-holder" class="flex justify-center transform scale-[1]"></div>
+        </div>
+      </main>
+      
+      <footer class="p-6 bg-white border-t-4 border-rose-50 flex gap-4 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] relative z-20 shrink-0">
+        <button onclick="document.getElementById('pkm-confirm').classList.remove('hidden');" class="flex-1 bg-stone-100 border-4 border-stone-200 text-stone-500 font-black py-4 rounded-full text-base hover:bg-stone-200 transition">重新包裝</button>
+        <button onclick="toggleLogbook(false)" class="flex-1 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-black py-4 rounded-full text-base shadow-lg hover:shadow-xl hover:scale-105 transition border-4 border-white">繼續闖關！</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="pkm-confirm" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-[210] hidden flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-300 rounded-3xl max-w-sm w-full p-8 text-center shadow-2xl relative">
+      <div class="w-20 h-20 bg-amber-400 rounded-full flex items-center justify-center text-white mx-auto -mt-14 border-4 border-white shadow-lg">
+        <i class="fa-solid fa-rotate text-4xl animate-spin"></i>
+      </div>
+      <h3 class="text-2xl font-black text-amber-800 mt-6 font-game">重置派對進度？</h3>
+      <p class="text-base text-stone-500 my-4 font-bold">確定要清空紀念冊，把禮物重新包裝嗎？</p>
+      <div class="flex gap-4 mt-8">
+        <button onclick="document.getElementById('pkm-confirm').classList.add('hidden');" class="flex-1 bg-stone-100 text-stone-600 font-black py-3.5 rounded-full">取消</button>
+        <button onclick="executeReset()" class="flex-1 bg-rose-500 text-white font-black py-3.5 rounded-full shadow-md border-2 border-rose-600">確認重置</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="custom-confetti" class="fixed inset-0 pointer-events-none z-[101] w-full h-full"></canvas>
+
+  <script>
+    // ================== AUDIO SYSTEM (Multi-Track EDM Party Synth) ==================
+    let audioCtx = null;
+    let seqInterval = null;
+    let isBgmPlaying = false;
+    let stepCount = 0;
+
+    // 定義音高 (C Major Scale)
+    const notes = {
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+      C6: 1046.50
+    };
+
+    // 樂譜編排 (16步為一個小節)
+    const tracks = {
+      // 鼓組: 1=Kick, 2=Snare/Clap
+      drums: [
+        1, 0, 0, 0,  2, 0, 0, 0,  1, 0, 0, 0,  2, 0, 0, 0,  // 小節 1
+        1, 0, 0, 0,  2, 0, 0, 0,  1, 0, 1, 0,  2, 0, 0, 0,  // 小節 2
+        1, 0, 0, 0,  2, 0, 0, 0,  1, 0, 0, 0,  2, 0, 0, 0,  // 小節 3
+        1, 0, 1, 0,  1, 0, 1, 0,  2, 2, 2, 2,  2, 2, 2, 2   // 小節 4 (Build up)
+      ],
+      // 貝斯 (跳躍感)
+      bass: [
+        notes.C3, 0, notes.C4, 0, notes.C3, 0, notes.C4, 0, notes.E3, 0, notes.E4, 0, notes.E3, 0, notes.E4, 0,
+        notes.F3, 0, notes.F4, 0, notes.F3, 0, notes.F4, 0, notes.G3, 0, notes.G4, 0, notes.G3, notes.F3, notes.E3, notes.D3,
+        notes.A3, 0, notes.A4, 0, notes.A3, 0, notes.A4, 0, notes.F3, 0, notes.F4, 0, notes.F3, 0, notes.F4, 0,
+        notes.G3, 0, notes.G4, 0, notes.G3, 0, notes.G4, 0, notes.G3, notes.G3, notes.G3, notes.G3, notes.G3, notes.G3, notes.G3, notes.G3
+      ],
+      // 主旋律
+      lead: [
+        notes.C5, 0, notes.E5, 0, notes.G5, 0, notes.C6, 0, 0, 0, notes.G5, 0, notes.E5, 0, 0, 0,
+        notes.F5, 0, notes.A5, 0, notes.C6, 0, 0, 0, notes.A5, 0, notes.F5, 0, notes.E5, 0, notes.D5, 0,
+        notes.E5, 0, notes.C5, 0, 0, 0, notes.C5, 0, notes.D5, 0, 0, 0, notes.E5, 0, 0, 0,
+        notes.D5, notes.E5, notes.F5, notes.G5, notes.A5, notes.B5, notes.C6, 0, 0, 0, notes.C6, 0, 0, 0, notes.C6, 0
+      ]
+    };
+
+    function tryUnlockAudioContext() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    // 多用途合成器發聲函數
+    function playSynth(freq, type, duration, vol = 0.1) {
+      if (freq === 0 || !audioCtx) return; 
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        // Envelope: 快速起音，緩慢衰減
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.02); 
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // 專屬打擊樂合成器 (Kick & Snare)
+    function playDrumKit(drumType) {
+      if (drumType === 0 || !audioCtx) return;
+      const time = audioCtx.currentTime;
+      
+      if (drumType === 1) { // 大鼓 Kick (Sine Sweep)
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, time);
+        osc.frequency.exponentialRampToValueAtTime(10, time + 0.1); // 頻率迅速下降
+        
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.3, time + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(time); osc.stop(time + 0.15);
+      } 
+      else if (drumType === 2) { // 拍手/小鼓 Clap/Snare (White Noise)
+        const bufferSize = audioCtx.sampleRate * 0.1; 
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for(let i=0; i<bufferSize; i++) data[i] = Math.random() * 2 - 1; // 白噪音
+        
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const gain = audioCtx.createGain();
+        
+        // 高通濾波讓聲音像拍手
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1000;
+        
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.2, time + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+        
+        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        noise.start(time); noise.stop(time + 0.1);
+      }
+    }
+
+    function startBGM() {
+      if (isBgmPlaying) return;
+      isBgmPlaying = true;
+      tryUnlockAudioContext();
+      document.getElementById("bgm-icon").className = "fa-solid fa-music text-lg animate-pulse text-rose-600";
+      
+      stepCount = 0;
+      seqInterval = setInterval(() => {
+        if(audioCtx && audioCtx.state === 'running') {
+          let pos = stepCount % tracks.lead.length; // 64 步一個大循環
+          
+          // 播放各軌道
+          playDrumKit(tracks.drums[pos]);
+          playSynth(tracks.bass[pos], 'triangle', 0.2, 0.15);
+          playSynth(tracks.lead[pos], 'square', 0.15, 0.08);
+
+          // 豐富和聲：在特定拍子加入琶音
+          if (pos % 4 === 0 && tracks.lead[pos] !== 0) {
+             playSynth(tracks.lead[pos] * 1.5, 'sine', 0.2, 0.04); // 播放高五度音
+          }
+          
+          stepCount++;
+        }
+      }, 150); // BPM 約等於 100 (每分鐘 100 拍，非常適合跳舞的節奏)
+    }
+
+    function stopBGM() {
+      isBgmPlaying = false;
+      clearInterval(seqInterval);
+      document.getElementById("bgm-icon").className = "fa-solid fa-volume-xmark text-lg text-rose-300";
+    }
+
+    function toggleBGM() { isBgmPlaying ? stopBGM() : startBGM(); }
+
+    function blowWhistle() {
+      tryUnlockAudioContext();
+      playSynth(800, 'square', 0.1, 0.1); setTimeout(() => playSynth(1200, 'square', 0.2, 0.1), 100);
+      const svgs = document.querySelectorAll('.pkm-svg');
+      svgs.forEach(svg => { svg.classList.add('pkm-bounce'); setTimeout(() => svg.classList.remove('pkm-bounce'), 850); });
+    }
+
+    // ================== GAME DATA & STATE ==================
+    const DEFAULT_CARDS = [
+      { id: "01", pkmType: "yellow", headerColor: "#FFF9C4", accentColor: "#F57F17", title: "【時空二維定格器】", desc: "具備電壓抗性！能將時間與笑容封存在平面維度中。", realGift: "實體禮物：相機 📷", pkmName: "黃皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "02", pkmType: "red", headerColor: "#FFCDD2", accentColor: "#C62828", title: "【實體化！火之同伴】", desc: "抗火屬性 100%！從土裡拔出來的溫暖跟班。", realGift: "實體禮物：皮克敏娃娃 🧸", pkmName: "紅皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "03", pkmType: "purple", headerColor: "#E1BEE7", accentColor: "#6A1B9A", title: "【重力級未知秘寶】", desc: "沉甸甸的，需要 10 隻皮克敏才搬得動！", realGift: "實體禮物：皮克敏盲盒 🎁", pkmName: "紫皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "04", pkmType: "pink", headerColor: "#F8BBD0", accentColor: "#AD1457", title: "【費洛蒙香氣空投包】", desc: "粉紅翅膀在空中高速拍打，散播迷人的隱形氣流。", realGift: "實體禮物：香水吊飾 ✨", pkmName: "羽翅皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "05", pkmType: "green", headerColor: "#C8E6C9", accentColor: "#2E7D32", title: "【發光原生質修復凝膠】", desc: "塗抹在雙手表面，形成抵抗乾燥的防護太空衣。", realGift: "實體禮物：護手霜吊飾 🧴", pkmName: "發光皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "06", pkmType: "rock", headerColor: "#FFCC80", accentColor: "#E65100", title: "【岩層下的巨型熱量結晶】", desc: "連水晶牆都能砸碎的重量級甜點盛宴！", realGift: "實體禮物：生日大蛋糕 🎂", pkmName: "岩石皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "07", pkmType: "blue", headerColor: "#B3E5FC", accentColor: "#0277BD", title: "【水底甘露結晶 (A)】", desc: "潛入水底撈上來的甜味礦石，含在嘴裡可回復精神。", realGift: "實體禮物：精緻糖果 🍬", pkmName: "藍皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "08", pkmType: "blue", headerColor: "#B3E5FC", accentColor: "#0277BD", title: "【水底甘露結晶 (B)】", desc: "潛入水底撈上來的甜味礦石，含在嘴裡可回復精神。", realGift: "實體禮物：精緻糖果 🍬", pkmName: "藍皮克敏", unlocked: false, stampRedeemed: false },
+      { id: "09", pkmType: "blue", headerColor: "#B3E5FC", accentColor: "#0277BD", title: "【水底甘露結晶 (C)】", desc: "潛入水底撈上來的甜味礦石，含在嘴裡可回復精神。", realGift: "實體禮物：精緻糖果 🍬", pkmName: "藍皮克敏", unlocked: false, stampRedeemed: false }
+    ];
+
+    let cardsData = [];
+    let currentMechanic = ''; 
+    let mechanicsList = ['box', 'sprout', 'mushroom'];
+
+    function loadState() {
+      // 移除原有的讀取記憶功能，每次重新整理都強制清除舊紀錄並載入全新進度
+      localStorage.removeItem("pkm_party_v4"); 
+      cardsData = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+      updateHUD();
+      setRandomMechanic();
+    }
+
+    function saveState() {
+      localStorage.setItem("pkm_party_v4", JSON.stringify(cardsData));
+      updateHUD();
+    }
+
+    function triggerResetConfirm() {
+      if(cardsData.filter(c=>c.unlocked).length === 0) return; 
+      document.getElementById('pkm-confirm').classList.remove('hidden');
+    }
+
+    function executeReset() {
+      document.getElementById('pkm-confirm').classList.add('hidden');
+      cardsData = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+      saveState();
+      toggleLogbook(false);
+      setRandomMechanic();
+      playSynth(523.25, 'triangle', 0.15, 0.1); playSynth(1046.5, 'triangle', 0.3, 0.1);
+      
+      // 新增：停止背景音樂，並將 START 起始畫面重新放下來
+      stopBGM();
+      const splash = document.getElementById("splash-screen");
+      splash.classList.remove("hidden");
+      setTimeout(() => { 
+        splash.style.transform = "translateY(0)"; 
+        splash.style.opacity = "1"; 
+      }, 50);
+    }
+
+    // ================== SVG DRAWING ==================
+    function getPikminSVG(type) {
+      const base = `<svg class="pkm-svg w-28 h-28 mx-auto drop-shadow-[0_8px_10px_rgba(0,0,0,0.2)] transition-transform" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">`;
+      let el = '';
+      if(type==='yellow') el=`<path d="M50,45 Q50,22 44,14" stroke="#689F38" stroke-width="3.5" fill="none"/><g transform="translate(44,14)"><circle cx="-7" cy="-7" r="6.5" fill="#FFF9C4" stroke="#FBC02D"/><circle cx="7" cy="-7" r="6.5" fill="#FFF9C4" stroke="#FBC02D"/><circle cx="-7" cy="7" r="6.5" fill="#FFF9C4" stroke="#FBC02D"/><circle cx="7" cy="7" r="6.5" fill="#FFF9C4" stroke="#FBC02D"/><circle cx="0" cy="-10" r="6.5" fill="#FFF9C4" stroke="#FBC02D"/><circle cx="0" cy="0" r="5.5" fill="#FF9800"/></g><path d="M28,68 C11,66 9,47 24,49 C32,51 34,60 36,66 Z" fill="#FFEB3B"/><path d="M72,68 C89,66 91,47 76,49 C68,51 66,60 64,66 Z" fill="#FFEB3B"/><path d="M35,74 C35,110 65,110 65,74 Z" fill="#FFEB3B"/><circle cx="50" cy="74" r="22.5" fill="#FFEB3B"/><circle cx="35" cy="79" r="5" fill="#FF5252" opacity="0.5"/><circle cx="65" cy="79" r="5" fill="#FF5252" opacity="0.5"/><circle cx="42" cy="71" r="5.5" fill="#FFF"/><circle cx="42" cy="71" r="4" fill="#3E2723"/><circle cx="58" cy="71" r="5.5" fill="#FFF"/><circle cx="58" cy="71" r="4" fill="#3E2723"/><path d="M46,83 Q50,86 54,83" stroke="#E65100" stroke-width="2.5" fill="none"/><circle cx="44" cy="110" r="4.5" fill="#E65100"/><circle cx="56" cy="110" r="4.5" fill="#E65100"/>`;
+      if(type==='red') el=`<path d="M50,45 Q48,22 45,15" stroke="#689F38" stroke-width="3.5" fill="none"/><path d="M45,15 C33,8 35,-4 46,2 C57,-4 59,8 47,15 Z" fill="#8BC34A" stroke="#33691E"/><path d="M37,76 C37,108 63,108 63,76 Z" fill="#EF5350"/><circle cx="43" cy="110" r="4.5" fill="#B71C1C"/><circle cx="57" cy="110" r="4.5" fill="#B71C1C"/><circle cx="50" cy="74" r="21.5" fill="#EF5350"/><circle cx="41" cy="70" r="5.5" fill="#FFF"/><circle cx="41" cy="70" r="4" fill="#3E2723"/><circle cx="59" cy="70" r="5.5" fill="#FFF"/><circle cx="59" cy="70" r="4" fill="#3E2723"/><polygon points="50,68 72,74 50,80" fill="#EF5350"/><circle cx="35" cy="77" r="4" fill="#FFF" opacity="0.4"/><circle cx="65" cy="77" r="4" fill="#FFF" opacity="0.4"/>`;
+      if(type==='purple') el=`<path d="M50,45 Q50,22 45,15" stroke="#689F38" stroke-width="3.5" fill="none"/><path d="M45,15 C30,9 32,-5 46,1 C60,-5 62,9 47,15 Z" fill="#8BC34A"/><path d="M30,72 C30,112 70,112 70,72 Z" fill="#AB47BC"/><circle cx="40" cy="111" r="5" fill="#4A148C"/><circle cx="60" cy="111" r="5" fill="#4A148C"/><ellipse cx="50" cy="68" rx="26" ry="23" fill="#AB47BC"/><path d="M22,60 L14,57 M21,68 L13,67 M23,75 L15,77" stroke="#4A148C" stroke-width="3" stroke-linecap="round"/><path d="M78,60 L86,57 M79,68 L87,67 M77,75 L85,77" stroke="#4A148C" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="67" r="6" fill="#FFF"/><circle cx="39" cy="67" r="4.5" fill="#3E2723"/><circle cx="61" cy="67" r="6" fill="#FFF"/><circle cx="61" cy="67" r="4.5" fill="#3E2723"/><path d="M46,81 L54,81" stroke="#311B92" stroke-width="3.5" stroke-linecap="round"/>`;
+      if(type==='pink') el=`<ellipse cx="32" cy="74" rx="14" ry="6" fill="#E0F7FA" stroke="#26C6DA" stroke-width="2" transform="rotate(-30, 32, 74)"/><ellipse cx="68" cy="74" rx="14" ry="6" fill="#E0F7FA" stroke="#26C6DA" stroke-width="2" transform="rotate(30, 68, 74)"/><path d="M50,48 Q49,24 45,17" stroke="#689F38" stroke-width="3.5" fill="none"/><path d="M45,17 C34,10 36,-2 46,4 C56,-2 58,10 47,17 Z" fill="#8BC34A"/><path d="M38,82 C38,109 62,109 62,82 Z" fill="#F06292"/><circle cx="50" cy="76" r="18.5" fill="#F06292"/><circle cx="43" cy="110" r="3.5" fill="#880E4F"/><circle cx="57" cy="110" r="3.5" fill="#880E4F"/><ellipse cx="38" cy="74" rx="9" ry="10" fill="#18FFFF" stroke="#00B0FF"/><ellipse cx="62" cy="74" rx="9" ry="10" fill="#18FFFF" stroke="#00B0FF"/><path d="M48,85 Q50,87 52,85" stroke="#4A148C" stroke-width="2.5" fill="none"/>`;
+      if(type==='green') el=`<path d="M50,42 Q49,20 45,13" stroke="#8BC34A" stroke-width="3" fill="none"/><path d="M45,13 L48,5 L52,10 L58,4 L55,13 Z" fill="#EEFF41"/><circle cx="50" cy="70" r="28" fill="#E8F8F5" opacity="0.6" filter="blur(3px)"/><path d="M34,74 C34,106 50,113 50,113 C50,113 66,106 66,74 Z" fill="#81C784"/><circle cx="50" cy="70" r="19.5" fill="#81C784"/><ellipse cx="41" cy="68" rx="7" ry="8" fill="#FFEB3B"/><ellipse cx="59" cy="68" rx="7" ry="8" fill="#FFEB3B"/><path d="M45,79 Q50,83 55,79" stroke="#1B5E20" stroke-width="2.5" fill="none"/>`;
+      if(type==='rock') el=`<path d="M50,46 Q48,24 45,17" stroke="#689F38" stroke-width="3.5" fill="none"/><g transform="translate(45,17)"><circle cx="-5" cy="-5" r="5" fill="#F48FB1"/><circle cx="5" cy="-5" r="5" fill="#F48FB1"/><circle cx="-5" cy="5" r="5" fill="#F48FB1"/><circle cx="5" cy="5" r="5" fill="#F48FB1"/><circle cx="0" cy="0" r="4.5" fill="#FFC107"/></g><polygon points="32,82 40,54 60,54 68,82 58,104 42,104" fill="#9E9E9E"/><polygon points="40,54 50,54 50,104 42,104" fill="#E0E0E0"/><polygon points="50,54 60,54 58,104 50,104" fill="#757575"/><line x1="42" y1="104" x2="39" y2="112" stroke="#424242" stroke-width="4"/><line x1="58" y1="104" x2="61" y2="112" stroke="#424242" stroke-width="4"/><circle cx="39" cy="67" r="5" fill="#FFF"/><circle cx="39" cy="67" r="3.5" fill="#3E2723"/><circle cx="61" cy="67" r="5" fill="#FFF"/><circle cx="61" cy="67" r="3.5" fill="#3E2723"/><line x1="46" y1="78" x2="54" y2="78" stroke="#424242" stroke-width="3.5"/>`;
+      if(type==='blue') el=`<path d="M50,45 Q49,22 45,15" stroke="#689F38" stroke-width="3.5" fill="none"/><path d="M45,15 C33,8 35,-4 46,2 C57,-4 59,8 47,15 Z" fill="#8BC34A"/><path d="M38,76 C38,108 62,108 62,76 Z" fill="#29B6F6"/><circle cx="43" cy="110" r="4.5" fill="#01579B"/><circle cx="57" cy="110" r="4.5" fill="#01579B"/><circle cx="50" cy="74" r="21.5" fill="#29B6F6"/><circle cx="40" cy="70" r="5.5" fill="#FFF"/><circle cx="40" cy="70" r="4" fill="#3E2723"/><circle cx="60" cy="70" r="5.5" fill="#FFF"/><circle cx="60" cy="70" r="4" fill="#3E2723"/><ellipse cx="50" cy="81" rx="8.5" ry="6" fill="#FFF" stroke="#0288D1" stroke-width="2.5"/><circle cx="33" cy="76" r="4" fill="#B3E5FC" opacity="0.6"/><circle cx="67" cy="76" r="4" fill="#B3E5FC" opacity="0.6"/>`;
+      return `${base}${el}</svg>`;
+    }
+
+    function createCardHTML(card, index) {
+      const stampClass = card.stampRedeemed ? 'stamped' : '';
+      const realGiftDisplay = card.stampRedeemed ? `<div class="decode-text text-base font-black text-rose-600 mt-3 bg-rose-100 py-1.5 px-4 rounded-full border-2 border-rose-300 shadow-sm leading-snug whitespace-pre-wrap">${card.realGift}</div>` : '';
+      
+      return `
+        <div class="card-container relative p-1 text-center w-full max-w-[280px] mx-auto">
+          <div class="relative rounded-[28px] overflow-hidden bg-white border-[6px] border-white flex flex-col justify-between min-h-[420px] h-full shadow-2xl transition-transform hover:-translate-y-1">
+            <div class="px-4 pt-4 pb-5 relative overflow-hidden" style="background-color: ${card.headerColor};">
+              <div class="flex justify-between items-center text-[12px] font-black mb-2 relative z-10">
+                <span class="tracking-widest drop-shadow-sm font-party" style="color: ${card.accentColor};">Annie 30歲快樂</span>
+                <span class="font-quicksand text-stone-500 bg-white/70 px-3 py-1 rounded-full shadow-sm"># ${card.id}</span>
+              </div>
+              <div class="relative cursor-pointer mt-3 z-10">${getPikminSVG(card.pkmType)}</div>
+            </div>
+            <div class="relative h-2 w-full bg-rose-50 shrink-0" style="background-image: radial-gradient(circle, #f43f5e 2.5px, transparent 3px); background-size: 14px 100%;"></div>
+            <div class="px-5 py-4 flex-grow flex flex-col justify-center items-center bg-[#FAFAFA]">
+              <p class="text-[11px] text-stone-500 mb-2 tracking-widest font-black font-game bg-stone-200/60 px-4 py-1.5 rounded-full">${card.pkmName}送你的禮物</p>
+              <h3 class="text-[22px] font-black mb-1 outline-none font-party leading-tight" style="color: ${card.accentColor};">${card.title}</h3>
+              <p class="text-[13px] text-stone-500 font-bold leading-relaxed max-w-[220px] mt-2">${card.desc}</p>
+              ${realGiftDisplay}
+            </div>
+            <div class="border-t-2 border-dashed border-rose-200 mx-5 shrink-0"></div>
+            <div class="px-5 py-4 shrink-0 flex justify-between items-center text-[12px] font-black text-rose-400 tracking-widest bg-[#FAFAFA]">
+              <span>解碼獲得實體禮物👉</span>
+              <button onclick="redeemCard(${index}); event.stopPropagation();" class="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2 rounded-full flex items-center gap-2 transition shadow-md border-2 border-rose-600">
+                <i class="fa-solid fa-stamp text-[12px]"></i> 兌換
+              </button>
+            </div>
+            <div class="stamp ${stampClass} absolute top-[50%] left-1/2 w-40 h-40 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full text-rose-600/95 fill-current drop-shadow-lg">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="80 2" />
+                <circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" stroke-width="2" />
+                <text x="50" y="42" font-size="16" font-weight="900" text-anchor="middle" letter-spacing="1">秘寶解碼</text>
+                <text x="50" y="66" font-size="15" font-weight="900" text-anchor="middle" letter-spacing="1">兌換成功 🎉</text>
+                <path d="M35,50 L45,60 L65,35" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================== MULTI-MECHANIC SYSTEM ==================
+    let boxHits = 0;
+    let mushHits = 0;
+    let pluckTimer = null;
+    let pluckProgress = 0;
+
+    function setRandomMechanic() {
+      let pool = cardsData.filter(c => !c.unlocked);
+      const instruction = document.getElementById("instruction-text");
+      
+      if (pool.length === 0) {
+        instruction.innerText = "🎉 所有的生日禮物都找齊囉！快去紀念冊兌換實體獎勵！ 🎉";
+        document.getElementById('mech-box').classList.add('hidden');
+        document.getElementById('mech-sprout').classList.add('hidden');
+        document.getElementById('mech-mushroom').classList.add('hidden');
+        return;
+      }
+
+      currentMechanic = mechanicsList[Math.floor(Math.random() * mechanicsList.length)];
+      
+      document.getElementById('mech-box').classList.add('hidden');
+      document.getElementById('mech-sprout').classList.add('hidden');
+      document.getElementById('mech-mushroom').classList.add('hidden');
+
+      if (currentMechanic === 'box') {
+        instruction.innerText = "🎁 連續點擊 3 次，拆開神秘禮物盒！ 🎁";
+        document.getElementById('mech-box').classList.remove('hidden');
+        boxHits = 0;
+        document.getElementById("box-counter").classList.add("scale-0");
+        document.getElementById("box-svg").className = "w-[85%] h-[85%] box-idle transition-transform";
+      } 
+      else if (currentMechanic === 'sprout') {
+        instruction.innerText = "🌱 長按螢幕集滿力量，拔出發光皮克敏！ 🌱";
+        document.getElementById('mech-sprout').classList.remove('hidden');
+        pluckProgress = 0;
+        document.getElementById('pluck-progress').style.strokeDashoffset = 213;
+        document.getElementById('sprout-svg').className = "w-32 h-32 sprout-idle drop-shadow-lg z-10";
+      } 
+      else if (currentMechanic === 'mushroom') {
+        instruction.innerText = "🍄 全速狂點 10 次，擊碎水晶蘑菇！ 🍄";
+        document.getElementById('mech-mushroom').classList.remove('hidden');
+        mushHits = 10;
+        document.getElementById("mush-counter").innerText = mushHits;
+        const svg = document.getElementById("mushroom-svg");
+        svg.className = "w-[80%] h-[80%] mushroom-idle drop-shadow-xl transition-all duration-200";
+        svg.style.opacity = 1; svg.style.transform = "scale(1)";
+        document.getElementById("mush-crack-1").style.opacity = 0;
+        document.getElementById("mush-crack-2").style.opacity = 0;
+        document.getElementById("mush-crack-3").style.opacity = 0;
+      }
+    }
+
+    function drawRandomCard() {
+      let pool = cardsData.map((c, i) => !c.unlocked ? i : null).filter(i => i !== null);
+      if(pool.length > 0) {
+        let chosen = pool[Math.floor(Math.random() * pool.length)];
+        cardsData[chosen].unlocked = true;
+        saveState();
+        showRevealModal(chosen);
+      }
+    }
+
+    function handleBoxClick() {
+      boxHits++;
+      const svg = document.getElementById("box-svg");
+      const counter = document.getElementById("box-counter");
+      counter.innerText = boxHits;
+      counter.classList.remove("scale-0"); counter.classList.add("scale-100");
+      
+      if (boxHits === 1) {
+        svg.classList.add("hit-anim"); playSynth(300, 'square', 0.1);
+        setTimeout(() => svg.classList.remove("hit-anim"), 300);
+      } else if (boxHits === 2) {
+        svg.classList.add("hit-anim"); playSynth(450, 'square', 0.15);
+        setTimeout(() => svg.classList.remove("hit-anim"), 300);
+      } else if (boxHits >= 3) {
+        counter.classList.remove("scale-100"); counter.classList.add("scale-0");
+        playSynth(800, 'square', 0.1); playSynth(1046.5, 'sine', 0.4, 0.1);
+        confetti({particleCount:100, spread:70, origin:{y:0.6}});
+        drawRandomCard();
+      }
+    }
+
+    function startPluck() {
+      const svg = document.getElementById("sprout-svg");
+      const ring = document.getElementById("pluck-progress");
+      svg.className = "w-32 h-32 sprout-pulling drop-shadow-2xl z-10";
+      
+      playSynth(200, 'sine', 0.5); 
+      
+      pluckTimer = setInterval(() => {
+        pluckProgress += 5; 
+        let offset = 213 - (213 * (pluckProgress / 100));
+        ring.style.strokeDashoffset = Math.max(0, offset);
+        
+        if (pluckProgress >= 100) {
+          clearInterval(pluckTimer);
+          playSynth(950, 'sine', 0.2); 
+          confetti({particleCount:80, spread:60, origin:{y:0.6}, colors:['#8BC34A', '#FFF']});
+          drawRandomCard();
+        }
+      }, 50);
+    }
+    
+    function stopPluck() {
+      clearInterval(pluckTimer);
+      if (pluckProgress < 100) {
+        pluckProgress = 0;
+        document.getElementById('pluck-progress').style.strokeDashoffset = 213;
+        document.getElementById('sprout-svg').className = "w-32 h-32 sprout-idle drop-shadow-lg z-10";
+      }
+    }
+
+    function handleMushroomHit() {
+      if (mushHits <= 0) return;
+      mushHits--;
+      document.getElementById("mush-counter").innerText = mushHits;
+      
+      const svg = document.getElementById("mushroom-svg");
+      svg.classList.add("mushroom-hit");
+      playSynth(150 + (10-mushHits)*20, 'square', 0.1, 0.15); 
+      
+      if (mushHits <= 7) document.getElementById("mush-crack-1").style.opacity = 0.9;
+      if (mushHits <= 4) document.getElementById("mush-crack-2").style.opacity = 0.9;
+      if (mushHits <= 1) document.getElementById("mush-crack-3").style.opacity = 0.9;
+      
+      setTimeout(() => { 
+        if(mushHits > 0) svg.classList.remove("mushroom-hit"); 
+      }, 80);
+
+      if (mushHits <= 0) {
+        playSynth(100, 'triangle', 0.3, 0.3); playSynth(800, 'sine', 0.3, 0.2);
+        svg.style.transform = "scale(1.5)";
+        svg.style.opacity = "0";
+        confetti({particleCount:120, spread:100, origin:{y:0.6}, colors:['#9C27B0', '#E1BEE7']});
+        setTimeout(() => drawRandomCard(), 400);
+      }
+    }
+
+    // ================== REVEAL & LOGBOOK ==================
+    function showRevealModal(index) {
+      const card = cardsData[index];
+      const container = document.getElementById("revealed-card-container");
+      container.innerHTML = createCardHTML(card, index);
+      document.getElementById("reveal-modal").classList.remove("hidden");
+    }
+
+    function closeRevealModal() { document.getElementById("reveal-modal").classList.add("hidden"); }
+
+    function toggleLogbook(open) {
+      tryUnlockAudioContext();
+      const modal = document.getElementById("logbook-modal");
+      if (open) {
+        renderLogbookGrid();
+        modal.classList.remove("hidden");
+        document.getElementById("log-red-dot").classList.add("hidden");
+        playSynth(523.25, 'square', 0.1); playSynth(659.25, 'square', 0.15, 0.1);
+      } else {
+        modal.classList.add("hidden");
+        playSynth(392.00, 'square', 0.1);
+      }
+    }
+
+    function renderLogbookGrid() {
+      const grid = document.getElementById("logbook-grid");
+      grid.innerHTML = "";
+      cardsData.forEach((card, idx) => {
+        if (card.unlocked) {
+          grid.innerHTML += `
+            <div onclick="focusLogCard(${idx})" class="aspect-square rounded-[20px] border-4 border-white cursor-pointer flex flex-col items-center justify-between p-2.5 transition shadow-sm hover:scale-105 hover:shadow-md" style="background-color: ${card.headerColor};">
+              <div class="w-14 h-14 flex items-center justify-center">${getPikminSVG(card.pkmType)}</div>
+              <div class="flex flex-col items-center mt-1 w-full bg-white/70 rounded-full py-0.5">
+                <span class="text-[11px] font-black tracking-tight leading-none text-stone-800">${card.pkmName}</span>
+                ${card.stampRedeemed ? '<span class="text-[9px] bg-rose-500 text-white font-bold px-2 py-0.5 rounded-full mt-1 shadow-sm transform scale-90">已兌換</span>' : ''}
+              </div>
+            </div>`;
+        } else {
+          grid.innerHTML += `
+            <div class="aspect-square bg-rose-50/50 rounded-[20px] border-4 border-dashed border-rose-200 flex flex-col items-center justify-center text-rose-300">
+              <i class="fa-solid fa-question text-3xl opacity-30 mb-2"></i>
+              <span class="text-[10px] font-bold bg-white/80 px-2 rounded-full">未收集</span>
+            </div>`;
+        }
+      });
+      focusLogCard(cardsData.findIndex(c => c.unlocked) !== -1 ? cardsData.findIndex(c => c.unlocked) : 0);
+    }
+
+    function focusLogCard(index) {
+      if(index === -1) return;
+      const pane = document.getElementById("logbook-details-pane");
+      const holder = document.getElementById("logbook-details-card-holder");
+      pane.classList.remove("hidden");
+      holder.innerHTML = createCardHTML(cardsData[index], index);
+    }
+
+    function redeemCard(index) {
+      tryUnlockAudioContext();
+      if (!cardsData[index] || cardsData[index].stampRedeemed) return;
+      cardsData[index].stampRedeemed = true;
+      saveState();
+
+      // Arpeggio Success
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => { playSynth(freq, 'square', 0.15, idx * 0.05 + 0.1); });
+      confetti({particleCount:100, spread:90, zIndex:200});
+
+      renderLogbookGrid();
+      focusLogCard(index);
+      
+      if (!document.getElementById("reveal-modal").classList.contains("hidden")) {
+        document.getElementById("revealed-card-container").innerHTML = createCardHTML(cardsData[index], index);
+      }
+    }
+
+    function updateHUD() {
+      const unlockedCount = cardsData.filter(c => c.unlocked).length;
+      document.getElementById("unlocked-count").innerText = unlockedCount;
+      document.getElementById("logbook-progress-text").innerText = `${unlockedCount}/9`;
+      if (cardsData.some(c => c.unlocked && !c.stampRedeemed)) document.getElementById("log-red-dot").classList.remove("hidden");
+    }
+
+    // ================== INIT & START ==================
+    function startGame() {
+      tryUnlockAudioContext();
+      playSynth(1046.5, 'square', 0.1); playSynth(1396.9, 'square', 0.3, 0.1);
+      setTimeout(() => { startBGM(); }, 500);
+      const splash = document.getElementById("splash-screen");
+      splash.style.transform = "translateY(-100%)"; splash.style.opacity = "0";
+      setTimeout(() => { splash.classList.add("hidden"); }, 500);
+      setRandomMechanic();
+    }
+
+    window.onload = function() { loadState(); };
+  </script>
+</body>
+</html>
